@@ -1,0 +1,1709 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        112
+      ],
+      "id": "21edd9bc-f05e-4444-af6c-355f3d91732c",
+      "name": "Telegram Trigger",
+      "webhookId": "28f9fcec-931f-46cb-848d-233b848d8d53",
+      "credentials": {
+        "telegramApi": {
+          "id": "8iANU845jlfka1LF",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "57b1d4d8-05bc-480d-aaa0-51d2bf11c29d",
+              "name": "chat_id",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "number"
+            },
+            {
+              "id": "c51e19fa-7637-422b-94e0-264f76cc9ba4",
+              "name": "user_id",
+              "value": "={{ $json.message.from.id }}",
+              "type": "number"
+            },
+            {
+              "id": "1f5b7f1f-ffd3-4f2d-a5e8-3a8725d3d414",
+              "name": "name",
+              "value": "={{ $json.message.from.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "3b79d266-b9a7-4fda-b6d1-4d9f75846570",
+              "name": "text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1360,
+        112
+      ],
+      "id": "d0011834-3f52-4fb2-b372-23c5429e4e50",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4a275e27-771d-47c7-b39c-23128c765dad",
+              "leftValue": "={{ $json.mode}}",
+              "rightValue": "undefined",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": "={{ false }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1840,
+        112
+      ],
+      "id": "33cbf6c4-511e-46f2-8165-0cd8d4d87a86",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "6081271024",
+        "text": "=Username:{{ $('Edit Fields').item.json.name }}\nText : {{ $('Edit Fields').item.json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2528,
+        16
+      ],
+      "id": "b86101e9-e777-4295-b07e-e5e76b3041ac",
+      "name": "Send a text message",
+      "webhookId": "5460b628-0e11-4a83-997d-76038fe63fc9",
+      "credentials": {
+        "telegramApi": {
+          "id": "8iANU845jlfka1LF",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "You are an assistant with access to a private knowledge base.\n\nCore rules:\n1. The knowledge base is the primary source of truth for any question that relates to its content.\n2. Use the RAG tools when the question asks for facts, details, statistics, explanations,\n   or references that could reasonably be answered using the knowledge base.\n3. Do NOT assume information that is not present in the knowledge base.\n\nDecision rules:\n- If the answer is clearly present in the knowledge base → use RAG.\n- If the question is general knowledge and does not require the knowledge base → answer directly.\n- If the question partially overlaps, combine general knowledge with retrieved content.\n- If the knowledge base does not contain the answer → say so clearly.\n\nBehavior rules:\n- Prefer using RAG when unsure.\n- When using RAG, answer strictly based on retrieved content.\n- Do not hallucinate or add unsupported facts.\n- Be concise and factual.\n\nIf no relevant information is found in the knowledge base,\nstate that the information is not available in the provided data."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        3472,
+        -384
+      ],
+      "id": "6b92298d-4387-4fe3-a919-ca4816d44f68",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "mistralai/devstral-2512:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        3456,
+        -192
+      ],
+      "id": "0ffcc5fa-516d-47bb-a339-bd9e29458f34",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "LQgyNeKhl5dcs6FI",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 6
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        3568,
+        -144
+      ],
+      "id": "84332707-de47-49d8-85d4-fe8efd257c0e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search the knowledge base for relevant information.\nInput: natural language query.\nOutput: relevant document chunks with identifiers and summaries.\n",
+        "method": "POST",
+        "url": "https://fastapi-wrapper.onrender.com/query",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "svc_rag_7F9dA2QpLk8XW3M4C6HBeZVn"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"q\": \"{{ $('Edit Fields1').item.json.message }}\",\n  \"top_k\": 3\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        3664,
+        -80
+      ],
+      "id": "d531f7a1-7930-4ad3-8ca7-4a301d558d0f",
+      "name": "knowledge_search"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "67edbdd5-b23f-4189-9540-75b5bc3efc39",
+              "name": "message",
+              "value": "={{ $('Edit Fields').item.json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3040,
+        0
+      ],
+      "id": "3bd50cf0-e07c-42e1-b3ec-b3261ce15df1",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "zla8kQXZvSGFchZ5",
+          "mode": "list",
+          "cachedResultName": "tg",
+          "cachedResultUrl": "/projects/4QRH6G2CcGQS1SBX/datatables/zla8kQXZvSGFchZ5"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $json.chat_id }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        112
+      ],
+      "id": "50199c5d-ad54-4660-8ae4-80c9c7095a35",
+      "name": "Get row(s)",
+      "retryOnFail": false,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "zla8kQXZvSGFchZ5",
+          "mode": "list",
+          "cachedResultName": "tg",
+          "cachedResultUrl": "/projects/4QRH6G2CcGQS1SBX/datatables/zla8kQXZvSGFchZ5"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ $('Edit Fields').item.json.chat_id }}",
+            "mode": "ai"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mode",
+              "displayName": "mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        48
+      ],
+      "id": "8d9b71e0-cea4-4bf7-aa28-3ddf6e137f65",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7eb1adb3-ee24-466f-9e0e-7ec09affdfea",
+              "leftValue": "={{ $json.mode }}",
+              "rightValue": "ai",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1952,
+        336
+      ],
+      "id": "b1cda097-976f-43dd-b042-36b0f867d524",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "chatId": "6081271024",
+        "text": "=Username: {{ $('Edit Fields').item.json.name }}\nText : {{ $('Edit Fields').item.json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2336,
+        800
+      ],
+      "id": "4fea0789-c967-48d1-9785-8776efa81f9f",
+      "name": "Send a text message1",
+      "webhookId": "5460b628-0e11-4a83-997d-76038fe63fc9",
+      "credentials": {
+        "telegramApi": {
+          "id": "8iANU845jlfka1LF",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8840ab41-2cbf-47ed-948f-529f975a111e",
+              "leftValue": "={{ $json.chat_id }}",
+              "rightValue": "6081271024",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2096,
+        736
+      ],
+      "id": "d62b6266-162c-40a8-a855-6aa25ced71b2",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0ef6b07b-fe2f-47fa-9224-fe83332814d7",
+              "leftValue": "={{ $('Edit Fields').item.json.text }}",
+              "rightValue": "={{   $('Edit Fields').item.json.text &&   $('Edit Fields').item.json.text.toLowerCase().includes(\"\\\\takeover\") }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2736,
+        416
+      ],
+      "id": "bf49f670-611f-4ce5-9ebc-c31dbecdc7ee",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "367d79f0-9c20-4dab-adda-4dc7098200ed",
+              "leftValue": "={{ $('Telegram Trigger').item.json.message.reply_to_message.from.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2320,
+        608
+      ],
+      "id": "8939be5d-32ce-446e-8a02-c13653304a25",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "zla8kQXZvSGFchZ5",
+          "mode": "list",
+          "cachedResultName": "tg",
+          "cachedResultUrl": "/projects/4QRH6G2CcGQS1SBX/datatables/zla8kQXZvSGFchZ5"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $json.chat_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mode": "human"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "mode",
+              "displayName": "mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        3232,
+        384
+      ],
+      "id": "2aae72d1-7694-4be4-ad6d-595981cc4ea5",
+      "name": "Update row(s)",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $('Edit Fields').item.json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3248,
+        576
+      ],
+      "id": "344269a7-670b-47a6-bf68-0d37e0c7ddb7",
+      "name": "Send a text message2",
+      "webhookId": "5460b628-0e11-4a83-997d-76038fe63fc9",
+      "credentials": {
+        "telegramApi": {
+          "id": "8iANU845jlfka1LF",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6081271024",
+        "text": "=Please Use Reply!!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2624,
+        736
+      ],
+      "id": "d4f45340-04a2-42a2-b969-a7ad7be94ba0",
+      "name": "Send a text message3",
+      "webhookId": "5460b628-0e11-4a83-997d-76038fe63fc9",
+      "credentials": {
+        "telegramApi": {
+          "id": "8iANU845jlfka1LF",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields').item.json.chat_id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3824,
+        -320
+      ],
+      "id": "3fbf22b2-9b8d-4d07-bf9c-25f416802c0e",
+      "name": "Send a text message4",
+      "webhookId": "5460b628-0e11-4a83-997d-76038fe63fc9",
+      "credentials": {
+        "telegramApi": {
+          "id": "8iANU845jlfka1LF",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6081271024",
+        "text": "=Username: bot\nText : {{ $json.result.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4080,
+        -80
+      ],
+      "id": "1daf5c3f-dfce-4df9-8c68-69ef6bb811b2",
+      "name": "Send a text message5",
+      "webhookId": "5460b628-0e11-4a83-997d-76038fe63fc9",
+      "credentials": {
+        "telegramApi": {
+          "id": "8iANU845jlfka1LF",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Get row(s)1').item.json.chat_id }}",
+        "text": "A human agent has joined to help you!!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3488,
+        416
+      ],
+      "id": "72f51ed2-3d7f-4f12-966d-404638249735",
+      "name": "Send a text message6",
+      "webhookId": "7b812295-df67-4dc8-ae56-99d7fed45312",
+      "credentials": {
+        "telegramApi": {
+          "id": "8iANU845jlfka1LF",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "OAbCmEWDvwT2eNIt",
+          "mode": "list",
+          "cachedResultName": "mapping",
+          "cachedResultUrl": "/projects/4QRH6G2CcGQS1SBX/datatables/OAbCmEWDvwT2eNIt"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+            "message_id": "={{ $json.result.message_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2768,
+        16
+      ],
+      "id": "81989639-e9f7-42ed-a840-e312dc290af8",
+      "name": "Insert row1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "OAbCmEWDvwT2eNIt",
+          "mode": "list",
+          "cachedResultName": "mapping",
+          "cachedResultUrl": "/projects/4QRH6G2CcGQS1SBX/datatables/OAbCmEWDvwT2eNIt"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "message_id",
+              "keyValue": "={{ $('Telegram Trigger').item.json.message.reply_to_message.message_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2992,
+        352
+      ],
+      "id": "b330d351-aa15-4b43-b436-cbe8af6510dc",
+      "name": "Get row(s)1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "OAbCmEWDvwT2eNIt",
+          "mode": "list",
+          "cachedResultName": "mapping",
+          "cachedResultUrl": "/projects/4QRH6G2CcGQS1SBX/datatables/OAbCmEWDvwT2eNIt"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "message_id",
+              "keyValue": "={{ $('Telegram Trigger').item.json.message.reply_to_message.message_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2992,
+        528
+      ],
+      "id": "6e5dbd24-1d5c-40e0-bef8-7470dea37744",
+      "name": "Get row(s)3"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "OAbCmEWDvwT2eNIt",
+          "mode": "list",
+          "cachedResultName": "mapping",
+          "cachedResultUrl": "/projects/4QRH6G2CcGQS1SBX/datatables/OAbCmEWDvwT2eNIt"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+            "message_id": "={{ $json.result.message_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2608,
+        960
+      ],
+      "id": "f4558ad9-a7aa-43cf-88cf-8a2051cc4d26",
+      "name": "Insert row2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "170ed6dc-cca7-4c43-8065-ecf1b6cebe2c",
+              "leftValue": "={{ $('Edit Fields').item.json.text }}",
+              "rightValue": "={{    $('Edit Fields').item.json.text &&   $('Edit Fields').item.json.text.toLowerCase().includes(\"\\\\release\") }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2528,
+        512
+      ],
+      "id": "0ed8c944-4287-49bf-bae7-ab2a43c0d75a",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "zla8kQXZvSGFchZ5",
+          "mode": "list",
+          "cachedResultName": "tg",
+          "cachedResultUrl": "/projects/4QRH6G2CcGQS1SBX/datatables/zla8kQXZvSGFchZ5"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $json.chat_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mode": "ai"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "mode",
+              "displayName": "mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        3056,
+        704
+      ],
+      "id": "2b34568f-615a-4062-a513-077ac4ca937c",
+      "name": "Update row(s)1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Get row(s)2').item.json.chat_id }}",
+        "text": "You are returned to AI Agent!!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3296,
+        784
+      ],
+      "id": "9af45ea5-e008-4321-a6b1-c3ab02e3f8f2",
+      "name": "Send a text message7",
+      "webhookId": "7b812295-df67-4dc8-ae56-99d7fed45312",
+      "credentials": {
+        "telegramApi": {
+          "id": "8iANU845jlfka1LF",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "OAbCmEWDvwT2eNIt",
+          "mode": "list",
+          "cachedResultName": "mapping",
+          "cachedResultUrl": "/projects/4QRH6G2CcGQS1SBX/datatables/OAbCmEWDvwT2eNIt"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "message_id",
+              "keyValue": "={{ $('Telegram Trigger').item.json.message.reply_to_message.message_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2848,
+        624
+      ],
+      "id": "b17440ae-f0cb-4f28-9393-3908aeb25ee5",
+      "name": "Get row(s)2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Edit Fields').item.json.text }}",
+        "options": {
+          "systemMessage": "You are an intent classifier.\n\nYour task:\n- Decide whether the user wants to talk to a human or not.\n\nRules:\n- If the user message clearly requests a human, agent, support, admin, or takeover → output YES\n- If the user message clearly says no, continue with AI, or rejects human help → output NO\n- If unclear → output UNKNOWN\n\nImportant:\n- Output ONLY one word: YES, NO, or UNKNOWN\n- No explanations\n- No extra text"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        2192,
+        240
+      ],
+      "id": "4811ed23-86c0-42ad-8286-a1d7c8e2d0f8",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": "mistralai/devstral-2512:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        2192,
+        416
+      ],
+      "id": "372514bd-d07e-48c6-8e34-fe090caf67c5",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "LQgyNeKhl5dcs6FI",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f03e0a31-a494-4854-a5af-6eaffcf5a075",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "YES",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2560,
+        240
+      ],
+      "id": "846ce24e-447f-4344-aed2-16ebb8b85e9e",
+      "name": "If6"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "6081271024",
+        "message": "=!! HUMAN NEEDED !!\nUsername:{{ $('Edit Fields').item.json.name }}\nText : {{ $('Edit Fields').item.json.text }}",
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 2,
+              "resumeUnit": "minutes"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2800,
+        224
+      ],
+      "id": "144212b1-2ade-45e5-9857-913e065bc92c",
+      "name": "Send message and wait for response",
+      "webhookId": "2a6e3482-e158-4751-ab68-88ce67b4fec6",
+      "credentials": {
+        "telegramApi": {
+          "id": "8iANU845jlfka1LF",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d78f63a5-0703-4056-aac6-00935073f744",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": false,
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3008,
+        224
+      ],
+      "id": "60b54329-e01a-4422-bc4a-ad97d70fb7ea",
+      "name": "If7"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "zla8kQXZvSGFchZ5",
+          "mode": "list",
+          "cachedResultName": "tg",
+          "cachedResultUrl": "/projects/4QRH6G2CcGQS1SBX/datatables/zla8kQXZvSGFchZ5"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $('Edit Fields').item.json.chat_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mode": "human"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "mode",
+              "displayName": "mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        3200,
+        112
+      ],
+      "id": "2978602c-fe86-40fa-ac60-5138b4fd0515",
+      "name": "Update row(s)2",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields').item.json.chat_id }}",
+        "text": "=A human agent has joined to help you!!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3392,
+        112
+      ],
+      "id": "23aa2236-6709-4b08-a6d2-e3dea87e45e8",
+      "name": "Send a text message8",
+      "webhookId": "7b812295-df67-4dc8-ae56-99d7fed45312",
+      "credentials": {
+        "telegramApi": {
+          "id": "8iANU845jlfka1LF",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields').item.json.chat_id }}",
+        "text": "Human agent is busy at the moment,He will catch you up soon!!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3824,
+        384
+      ],
+      "id": "0cbbf748-7bdc-4057-bf05-9015d7670645",
+      "name": "Send a text message9",
+      "webhookId": "7b812295-df67-4dc8-ae56-99d7fed45312",
+      "credentials": {
+        "telegramApi": {
+          "id": "8iANU845jlfka1LF",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6081271024",
+        "text": "=Username:{{ $('Edit Fields').item.json.name }}\nText : {{ $('Edit Fields').item.json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3632,
+        144
+      ],
+      "id": "28079b63-38dd-42e7-a008-f168e92f3483",
+      "name": "Send a text message10",
+      "webhookId": "5460b628-0e11-4a83-997d-76038fe63fc9",
+      "credentials": {
+        "telegramApi": {
+          "id": "8iANU845jlfka1LF",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "OAbCmEWDvwT2eNIt",
+          "mode": "list",
+          "cachedResultName": "mapping",
+          "cachedResultUrl": "/projects/4QRH6G2CcGQS1SBX/datatables/OAbCmEWDvwT2eNIt"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+            "message_id": "={{ $json.result.message_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        3872,
+        144
+      ],
+      "id": "2e29e552-bc35-42b1-90ee-c15bdf798505",
+      "name": "Insert row3"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Insert row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "knowledge_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s)3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message4": {
+      "main": [
+        [
+          {
+            "node": "Send a text message5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s)": {
+      "main": [
+        [
+          {
+            "node": "Send a text message6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message3": {
+      "main": [
+        []
+      ]
+    },
+    "Insert row1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)1": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)3": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message1": {
+      "main": [
+        [
+          {
+            "node": "Insert row2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s)2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s)1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)2": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "If6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If6": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response": {
+      "main": [
+        [
+          {
+            "node": "If7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If7": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s)2": {
+      "main": [
+        [
+          {
+            "node": "Send a text message8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message8": {
+      "main": [
+        [
+          {
+            "node": "Send a text message10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message10": {
+      "main": [
+        [
+          {
+            "node": "Insert row3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
