@@ -1,56 +1,48 @@
 # 🤖 AI Telegram RAG Bot (n8n Workflow)
 
-An intelligent Telegram bot built using **n8n workflow automation**, integrating **LLMs, RAG architecture, and human-in-the-loop control**.
+An intelligent, production-deployed Telegram assistant built with **n8n workflow automation**, combining **dual AI agents, Qdrant RAG retrieval, and real-time human-in-the-loop takeover**.
+
+- **Try the Live Bot:** [`https://t.me/aadhi_isherebot`](https://t.me/aadhi_isherebot)
+- **RAG Backend Repo:** [`adhin08/FastAPI-Wrapper`](https://github.com/adhin08/FastAPI-Wrapper)
 
 ---
 
 ## 🚀 Overview
 
-This project implements a **40-node automation workflow** that combines AI agents with rule-based logic to handle real-time Telegram conversations.
-
-It supports:
-
-* Context-aware AI responses
-* Intelligent routing between bot and human
-* Admin takeover of live conversations
+This project implements a **40-node automation workflow** that pairs LLM-powered intent classification and Retrieval-Augmented Generation (RAG) with a stateful human-handoff state machine for real-time Telegram conversations.
 
 ---
 
-## 🧠 Key Features
+## 🧠 Architecture & Key Features
 
-* 🔹 **RAG-Based Responses**
-  Uses vector search (Qdrant) to generate context-aware replies from custom data
+* 🔹 **Custom RAG Backend Integration (`FastAPI-Wrapper` + Qdrant)**
+  Queries [`FastAPI-Wrapper`](https://github.com/adhin08/FastAPI-Wrapper) (`POST /query`, hosted on an Oracle Cloud VPS behind HTTPS) to retrieve top-$k$ semantic chunks from **Qdrant Cloud** (`1536`-dim OpenRouter embeddings) before generating grounded answers.
 
-* 🔹 **Dual AI-Agent Architecture**
-  Multiple AI agents (Mistral via OpenRouter) for better response handling
+* 🔹 **Dual AI-Agent Pipeline**
+  1. **Intent Classifier (`AI Agent1`):** Evaluates whether the user is requesting a human agent (`YES` / `NO` / `UNKNOWN`).
+  2. **RAG Responder (`AI Agent`):** Uses sliding-window conversation memory (`Simple Memory`) + the `knowledge_search` HTTP tool to answer with retrieved context.
 
-* 🔹 **Human Takeover System**
-  Admin can override bot and directly respond to users in real-time
+* 🔹 **Stateful Human-in-the-Loop Takeover**
+  * Tracks per-user mode (`ai` vs. `human`) and forwarded `message_id` mappings in persistent **n8n Data Tables** (`tg` & `mapping`) backed by **PostgreSQL**.
+  * Supports user-requested escalation (inline approval with timeout) as well as direct admin reply commands (`\takeover` and `\release`) from Telegram.
 
-* 🔹 **Conditional Logic Routing**
-  IF nodes used for dynamic decision-making and flow control
-
-* 🔹 **Data Handling**
-  Stores and retrieves user interactions using n8n Data Tables
-
-* 🔹 **Telegram Integration**
-  Fully automated message receiving and sending system
+* 🔹 **Production Deployment**
+  * Hosted with **Docker** on Render backed by **Neon Serverless PostgreSQL** for persistent workflow/state storage and **NVIDIA NIM** (`nemotron-3.5-lightning-30b-a3b`) for fast inference.
 
 ---
 
 ## 🛠 Tech Stack
 
-* **n8n** – Workflow automation
-* **Docker** – Deployment & containerization
-* **OpenRouter (Mistral)** – LLM integration
-* **Qdrant** – Vector database (for RAG)
-* **Telegram Bot API** – Messaging interface
+* **n8n** – 40-node workflow orchestration & Data Tables
+* **FastAPI-Wrapper + Qdrant Cloud** – Semantic vector retrieval (`https://github.com/adhin08/FastAPI-Wrapper`)
+* **PostgreSQL (Neon)** – Persistent workflow & state storage
+* **NVIDIA NIM / OpenRouter** – LLM inference
+* **Telegram Bot API** – Real-time messaging & admin reply routing
+* **Docker** – Containerized deployment
 
 ---
 
 ## 📸 Workflow Architecture
-
-> The workflow contains ~40 interconnected nodes handling AI processing, routing, and messaging.
 
 ![Workflow](./workflow.png)
 
@@ -58,48 +50,5 @@ It supports:
 
 ## 📂 Files in this Repository
 
-* `workflow.json` → Import this into n8n to use the workflow
-* `workflow.png` → Visual representation of the automation pipeline
-
----
-
-## ⚙️ How to Use
-
-1. Install and run n8n (Docker recommended)
-2. Import the workflow:
-
-   * Open n8n
-   * Click **Import from File**
-   * Select `workflow.json`
-3. Configure credentials:
-
-   * Telegram Bot Token
-   * OpenRouter API Key
-   * Qdrant (if used)
-4. Activate the workflow
-
----
-
-## ⚠️ Note
-
-This repository contains a **reconstructed version** of the original production workflow.
-The original system was deployed using cloud-hosted Qdrant during a trial period.
-
----
-
-## 💡 Highlights
-
-* Built a **complex automation system (40 nodes)**
-* Integrated **AI + backend logic + messaging** in one pipeline
-* Designed for **real-world usage with human fallback**
-
----
-
-## 🔗 Author
-
-**Adhin C**
-GitHub: https://github.com/adhin08
-
----
-
-⭐ If you found this interesting, consider giving it a star!
+* `workflow.json` – Exported 40-node n8n workflow blueprint
+* `workflow.png` – Visual workflow architecture diagram
